@@ -1,17 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { usePlanning } from "./planning-context";
+import { useTranslation } from "../i18n/TranslationProvider";
+import { usePlanning } from "./PlanningContext";
 
-const weekDays = ["Pon", "Uto", "Sre", "Cet", "Pet", "Sub", "Ned"];
-
-function formatDate(value: string) {
+function formatDate(value: string, localeCode: string) {
   if (!value) {
     return "-";
   }
 
   const date = new Date(value);
-  return date.toLocaleDateString("sr-RS");
+  return date.toLocaleDateString(localeCode);
 }
 
 function getDurationDays(startDate: string, endDate: string) {
@@ -37,8 +36,8 @@ function toIsoDate(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
-function getMonthLabel(date: Date) {
-  return date.toLocaleDateString("sr-RS", {
+function getMonthLabel(date: Date, localeCode: string) {
+  return date.toLocaleDateString(localeCode, {
     month: "long",
     year: "numeric",
   });
@@ -69,6 +68,7 @@ function getCalendarDays(viewDate: Date) {
 }
 
 export function PlanningControls() {
+  const { locale, t } = useTranslation();
   const { teamCount, setTeamCount, startDate, setStartDate, endDate, setEndDate } =
     usePlanning();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
@@ -84,6 +84,16 @@ export function PlanningControls() {
     [startDate, endDate],
   );
   const calendarDays = useMemo(() => getCalendarDays(viewDate), [viewDate]);
+  const localeCode = locale === "sr" ? "sr-RS" : "en-US";
+  const weekDays = [
+    t("planning_controls.calendar.weekday_mon"),
+    t("planning_controls.calendar.weekday_tue"),
+    t("planning_controls.calendar.weekday_wed"),
+    t("planning_controls.calendar.weekday_thu"),
+    t("planning_controls.calendar.weekday_fri"),
+    t("planning_controls.calendar.weekday_sat"),
+    t("planning_controls.calendar.weekday_sun"),
+  ];
 
   const onSelectDate = (clickedDate: string) => {
     if (!startDate || (startDate && endDate)) {
@@ -109,7 +119,9 @@ export function PlanningControls() {
   return (
     <div className="space-y-4">
       <div>
-        <label className="mb-2 block text-sm text-slate-300">Broj ekipa</label>
+        <label className="mb-2 block text-sm text-slate-300">
+          {t("planning_controls.team_count.label")}
+        </label>
         <select
           value={teamCount}
           onChange={(event) => setTeamCount(Number(event.target.value))}
@@ -128,7 +140,7 @@ export function PlanningControls() {
           onClick={() => setIsCalendarOpen((prev) => !prev)}
           className="w-full rounded-md border border-slate-500/50 bg-slate-700/35 px-4 py-2 text-sm font-medium text-slate-100 transition-colors hover:bg-slate-600/40"
         >
-          Odabir datuma
+          {t("planning_controls.calendar.open")}
         </button>
 
         {isCalendarOpen && (
@@ -143,10 +155,10 @@ export function PlanningControls() {
                 }
                 className="rounded-md border border-slate-600/60 px-2 py-1 text-xs text-slate-200 hover:bg-slate-700/30"
               >
-                ←
+                {"<"}
               </button>
               <p className="text-sm font-semibold text-slate-100 capitalize">
-                {getMonthLabel(viewDate)}
+                {getMonthLabel(viewDate, localeCode)}
               </p>
               <button
                 type="button"
@@ -157,7 +169,7 @@ export function PlanningControls() {
                 }
                 className="rounded-md border border-slate-600/60 px-2 py-1 text-xs text-slate-200 hover:bg-slate-700/30"
               >
-                →
+                {">"}
               </button>
             </div>
 
@@ -206,10 +218,11 @@ export function PlanningControls() {
 
         <div className="mt-3 rounded-md border border-slate-600/30 bg-slate-900/30 px-3 py-2 text-xs text-slate-300">
           <p>
-            Trajanje: {formatDate(startDate)} - {formatDate(endDate)}
+            {t("planning_controls.duration.label")}: {formatDate(startDate, localeCode)} -{" "}
+            {formatDate(endDate, localeCode)}
           </p>
           <p className="mt-1">
-            Broj dana: {durationDays === null ? "-" : durationDays}
+            {t("planning_controls.duration.days")}: {durationDays === null ? "-" : durationDays}
           </p>
         </div>
       </div>

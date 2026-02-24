@@ -1,4 +1,4 @@
-import { TabelarView } from "../components/tabelar-view";
+import { TabelarView } from "./TabelarView";
 
 export default function TabelarPage() {
   return <TabelarView />;

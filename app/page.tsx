@@ -1,4 +1,4 @@
-import { GraphicalView } from "./components/graphical-view";
+import { GraphicalView } from "./root/GraphicalView";
 
 export default function Home() {
   return <GraphicalView />;
