@@ -5,6 +5,8 @@ import { PlanningControls } from "../root/PlanningControls";
 import { usePlanning } from "../root/PlanningContext";
 import tableDummyData from "../tableDummyData";
 import { TableHeader } from "./ui-components/TableHeader";
+import { TableSubHeader } from "./ui-components/TableSubHeader";
+import { snakeCase } from "change-case";
 
 function getDurationDays(startDate: string, endDate: string) {
   if (!startDate || !endDate) {
@@ -30,27 +32,26 @@ export function TabelarView() {
     () => getDurationDays(startDate, endDate),
     [startDate, endDate],
   );
-  const dayCount = selectedDayCount > 0 ? selectedDayCount : 1;
-  const selectedDaysLabel = selectedDayCount > 0 ? String(selectedDayCount) : "-";
-  const dayHeaders = useMemo(
-    () => Array.from({ length: dayCount }, (_, i) => `D${i + 1}`),
-    [dayCount],
-  );
+  const templateDays = tableDummyData.teams[0]?.days ?? [];
   const teamRows = useMemo(
     () => Array.from({ length: teamCount }, (_, i) => i + 1),
     [teamCount],
   );
 
+  // reducer logic --> should depend on table type and enum values specific for a table
   const headerData = [
     "constructionCrew",
-    ...Object.keys(tableDummyData),
+    "cycle",
+    "days",
+    "actualAverageDailyUtilizations",
+    "requiredForCycle",
     "numberOfDays",
     "acceptedWorkHours",
     "shiftHours",
   ].map((key) => ({
     colSpan:
       key === "days"
-        ? dayCount * 2
+        ? templateDays.length * 2
         : key === "cycle"
           ? 2
           : key === "requiredForCycle"
@@ -67,6 +68,33 @@ export function TabelarView() {
     name: key,
     shouldRotateTextLeft: key === "constructionCrew",
   }));
+
+  const subHeaderData = [
+    "teams",
+    "activities",
+    ...templateDays.map((day) => day.id),
+    templateDays.length,
+  ].map(key => ({
+      colSpan: key.toString().includes('day') ? 2 : 1,
+      rowSpan: 1,
+      name: typeof key === 'number' 
+        ? key.toString() 
+        : key.includes('day')
+        ? `D${key.split('-')[1]}`
+        : t(`tabular_view.sub_header.${snakeCase(key)}`),
+      shouldRotateTextLeft: false
+    }));
+
+    const rowsData = tableDummyData.teams.map(team => ({
+      [team.id]: {
+        activities: team.activityTypes.map((activity) => ({
+          [activity]: team.days.map(day => ({
+            [day.id]: day.activities.find(dayActivity => dayActivity.type === activity)
+          }))
+        }))
+      }
+    }))
+  // end reducer logic
 
   return (
     <div className="mx-auto flex max-w-7xl gap-5">
@@ -107,48 +135,25 @@ export function TabelarView() {
             <table className="min-w-full border-collapse text-sm text-slate-200">
               <tbody>
                 <TableHeader headerData={headerData} />
-                <tr className="bg-slate-900/35">
-                  <td className="border-b border-r border-slate-600/40 px-3 py-2 text-center font-medium">
-                    {t("tabular_view.table.teams")}
-                  </td>
-                  <td className="border-b border-r border-slate-600/40 px-3 py-2 text-center font-medium">
-                    {t("tabular_view.table.activities")}
-                  </td>
-                  {dayHeaders.map((day) => (
-                    <td
-                      key={day}
-                      colSpan={2}
-                      className="border-b border-r border-slate-600/40 px-3 py-2 text-center font-medium"
-                    >
-                      {day}
-                    </td>
-                  ))}
-                  <td className="border-b border-r border-slate-600/40 px-3 py-2 text-center font-medium">
-                    {selectedDaysLabel}
-                  </td>
-                  <td className="border-b border-slate-600/40 px-3 py-2 text-center font-medium">
-                    -
-                  </td>
-                </tr>
-
-                {teamRows.map((row, index) => (
+                <TableSubHeader subHeaderData={subHeaderData}/>
+               {teamRows.map((row, index) => (
                   <tr key={row} className="hover:bg-slate-700/20">
                     <td className="border-b border-r border-slate-700/30 px-3 py-2">
                       {t("tabular_view.table.team_label")} {row}
                     </td>
                     <td className="border-b border-r border-slate-700/30 px-3 py-2">-</td>
-                    {dayHeaders.flatMap((day) => [
+                    {templateDays.flatMap((day) => [
                       <td
-                        key={`${row}-${day}-team`}
+                        key={`${row}-${day.id.toString().split('-')[1]}-team`}
                         className="border-b border-r border-slate-700/30 px-3 py-2 text-center"
                       >
-                        {`${t("tabular_view.table.team_label")} ${row}, ${day}`}
+                        {`${t("tabular_view.table.team_label")} ${row}, ${day.id.toString().split('-')[1]}`}
                       </td>,
                       <td
-                        key={`${row}-${day}-hours`}
+                        key={`${row}-${day.id.toString().split('-')[1]}-hours`}
                         className="border-b border-r border-slate-700/30 px-3 py-2 text-center"
                       >
-                        {`${day} [h]`}
+                        {`${day.id.toString().split('-')[1]} [h]`}
                       </td>,
                     ])}
                     {index === 0 && (

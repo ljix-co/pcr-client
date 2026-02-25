@@ -1,16 +1,6 @@
 import { useTranslation } from "@/app/i18n/TranslationProvider";
 import { snakeCase } from "change-case";
 
-type HeaderData = {
-    colSpan?: number,
-    rowSpan?: number,
-    name: string,
-    shouldRotateTextLeft: boolean
-}
-type HeaderProps = {
-    headerData: Array<HeaderData>
-}
-
 export function TableHeader({headerData}: HeaderProps) {
   const { t } = useTranslation();
 
