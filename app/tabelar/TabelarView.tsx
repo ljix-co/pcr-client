@@ -5,6 +5,7 @@ import { PlanningControls } from "../root/PlanningControls";
 import { usePlanning } from "../root/PlanningContext";
 import tableDummyData from "../tableDummyData";
 import { TableHeader } from "./ui-components/TableHeader";
+import { TableRows } from "./ui-components/TableRows";
 import { TableSubHeader } from "./ui-components/TableSubHeader";
 import { snakeCase } from "change-case";
 
@@ -32,13 +33,126 @@ export function TabelarView() {
     () => getDurationDays(startDate, endDate),
     [startDate, endDate],
   );
-  const templateDays = tableDummyData.teams[0]?.days ?? [];
-  const teamRows = useMemo(
-    () => Array.from({ length: teamCount }, (_, i) => i + 1),
-    [teamCount],
-  );
+  const teams = useMemo(() => tableDummyData.teams.slice(0, teamCount), [teamCount]);
+  const templateDays = teams[0]?.days ?? [];
 
-  // reducer logic --> should depend on table type and enum values specific for a table
+    // reducer logic --> should depend on table type and enum values specific for a table
+  const rowsData = teams.flatMap(team => {
+    const teamActivities = [
+    ...team.activityTypes,
+    'totalMaterialQuantity',
+    'requiredEmployees',
+    'dailyUtilization'
+  ]
+    return [{
+    id: team.id,
+    rowData: [
+      {
+        label: t(`tabelar_view.table_row.${snakeCase(team.type)}`),
+        rowSpan: team.activityTypes.length,
+        colSpan: 1,
+      },
+      {
+        label: '',
+        rowSpan: 1,
+        colSpan: 1
+      },
+      ...team.days.flatMap(day => ([
+        {
+          label: t(`tabelar_view.team_short_name.${snakeCase(team.type)}`) + `, d${day.id.toString().split('-')[1]}`,
+          rowSpan: 1,
+          colSpan: 1
+        },
+        {
+          label: `D${day.id.toString().split('-')[1]} [h]`,
+          rowSpan: 1,
+          colSpan: 1
+        }
+    ])),
+    {
+      label: t('tabelar_view.table_row.quantity'),
+      rowSpan: 1,
+      colSpan: 1
+    },
+    {
+      label: t('tabelar_view.table_row.norma'),
+      rowSpan: 1,
+      colSpan: 1
+    },
+    {
+      label: t('tabelar_view.table_row.total'),
+      rowSpan: 1,
+      colSpan: 1
+    },
+    {
+      label: t('tabelar_view.table_row.hours_per_day'),
+      rowSpan: 1,
+      colSpan: 1
+    },
+    {
+      label: t('tabelar_view.table_row.number_of_employees'),
+      rowSpan: 1,
+      colSpan: 1
+    },
+    {
+      label: t('tabelar_view.table_row.total_work_hours'),
+      rowSpan: 1,
+      colSpan: 1
+    },
+    ],
+  }, 
+   ...teamActivities.map((activityType, index) => ({
+    id: team.id,
+    rowData: [
+      {
+      label: t(`tabelar_view.table_row.${snakeCase(activityType)}`),
+      rowSpan: 1,
+      colSpan: 1
+    },
+     ...team.days.flatMap(day => {
+      const activity = day.activities.find(activity => activity.type === activityType)
+      return [
+        {
+          label:`${activity?.quantity} ${activity?.unit}`,
+          rowSpan: 1,
+          colSpan: 1
+        },
+        {...(index === 0 && {
+          // todo separate into to cells, different styles
+          label: `${day.planedNormaHours} | ${day.actualNormaHours}`,
+          rowSpan: 1,
+          colSpan: teamActivities.length
+        })}
+    ]
+     }),
+    ]
+  }))
+]
+})
+ // const columnOrganisation = 
+  const rowsTest =  teams.flatMap((team) => {
+        const requiredForTeam = tableDummyData.requiredForCycle.find((entry) => entry.teamId === team.id);
+
+        return team.activityTypes.map((activityType, activityIndex) => ({
+          id: `${team.id}-${activityType}`,
+          teamLabel: team.type,
+          activityLabel: t(`tabelar_view.table_row.${snakeCase(activityType)}`),
+          teamRowSpan: activityIndex === 0 ? team.activityTypes.length : undefined,
+          dayCells: team.days.map((day) => {
+            const activity = day.activities.find((dayActivity) => dayActivity.type === activityType);
+            return {
+              quantity: activity ? String(activity.quantity) : "-",
+              unit: activity?.unit ?? "-",
+            };
+          }),
+          quantity: requiredForTeam ? `${requiredForTeam.quantity.amount} ${requiredForTeam.quantity.unit}` : "-",
+          norm: requiredForTeam ? `${requiredForTeam.norma.amount} ${requiredForTeam.norma.unit}` : "-",
+          total: requiredForTeam ? `${requiredForTeam.totalWorkHours}` : "-",
+          hoursPerDay: `${team.workHoursPerDay}`,
+          count: `${team.numberOfEmployees}`,
+          totalLower: `${team.acceptedWorkHours}`,
+        }));
+  });
   const headerData = [
     "constructionCrew",
     "cycle",
@@ -63,7 +177,7 @@ export function TabelarView() {
         : key === "requiredForCycle"
           ? 2
           : key === "constructionCrew"
-            ? teamRows.length + 2
+            ? rowsData.length + 2
             : 1,
     name: key,
     shouldRotateTextLeft: key === "constructionCrew",
@@ -84,16 +198,6 @@ export function TabelarView() {
         : t(`tabular_view.sub_header.${snakeCase(key)}`),
       shouldRotateTextLeft: false
     }));
-
-    const rowsData = tableDummyData.teams.map(team => ({
-      [team.id]: {
-        activities: team.activityTypes.map((activity) => ({
-          [activity]: team.days.map(day => ({
-            [day.id]: day.activities.find(dayActivity => dayActivity.type === activity)
-          }))
-        }))
-      }
-    }))
   // end reducer logic
 
   return (
@@ -136,60 +240,7 @@ export function TabelarView() {
               <tbody>
                 <TableHeader headerData={headerData} />
                 <TableSubHeader subHeaderData={subHeaderData}/>
-               {teamRows.map((row, index) => (
-                  <tr key={row} className="hover:bg-slate-700/20">
-                    <td className="border-b border-r border-slate-700/30 px-3 py-2">
-                      {t("tabular_view.table.team_label")} {row}
-                    </td>
-                    <td className="border-b border-r border-slate-700/30 px-3 py-2">-</td>
-                    {templateDays.flatMap((day) => [
-                      <td
-                        key={`${row}-${day.id.toString().split('-')[1]}-team`}
-                        className="border-b border-r border-slate-700/30 px-3 py-2 text-center"
-                      >
-                        {`${t("tabular_view.table.team_label")} ${row}, ${day.id.toString().split('-')[1]}`}
-                      </td>,
-                      <td
-                        key={`${row}-${day.id.toString().split('-')[1]}-hours`}
-                        className="border-b border-r border-slate-700/30 px-3 py-2 text-center"
-                      >
-                        {`${day.id.toString().split('-')[1]} [h]`}
-                      </td>,
-                    ])}
-                    {index === 0 && (
-                      <>
-                        <td className="border-b border-r border-slate-600/40 px-3 py-2 text-center font-medium">
-                          {t("tabular_view.table.quantity")}
-                        </td>
-                        <td className="border-b border-r border-slate-600/40 px-3 py-2 text-center font-medium">
-                          {t("tabular_view.table.norm")}
-                        </td>
-                        <td className="border-b border-r border-slate-600/40 px-3 py-2 text-center font-medium">
-                          {t("tabular_view.table.total")}
-                        </td>
-                        <td className="border-b border-r border-slate-700/30 px-3 py-2 text-center">
-                          {t("tabular_view.table.hours_per_day")}
-                        </td>
-                        <td className="border-b border-r border-slate-700/30 px-3 py-2 text-center">
-                          {t("tabular_view.table.count")}
-                        </td>
-                        <td className="border-b border-r border-slate-700/30 px-3 py-2 text-center">
-                          {t("tabular_view.table.total_lower")}
-                        </td>
-                      </>
-                    )}
-                    {index === 1 && (
-                      <>
-                        <td className="border-b border-r border-slate-600/40 px-3 py-2 text-center font-medium">
-                          [kg]
-                        </td>
-                        <td className="border-b border-r border-slate-600/40 px-3 py-2 text-center font-medium">
-                          [kg/h]
-                        </td>
-                      </>
-                    )}
-                  </tr>
-                ))}
+                <TableRows rowsData={rowsData}/>
               </tbody>
             </table>
           </div>
