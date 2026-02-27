@@ -35,21 +35,19 @@ export function TabelarView() {
   );
   const teams = useMemo(() => tableDummyData.teams.slice(0, teamCount), [teamCount]);
   const templateDays = teams[0]?.days ?? [];
+  const requiredForCycleKeys = ["quantity", "norma"] as const;
 
     // reducer logic --> should depend on table type and enum values specific for a table
-  const rowsData = teams.flatMap(team => {
-    const teamActivities = [
-    ...team.activityTypes,
-    'totalMaterialQuantity',
-    'requiredEmployees',
-    'dailyUtilization'
-  ]
+  const rowsData = teams.flatMap((team, teamIndex) => {
+  const requiredForCyclePerTeam = tableDummyData.requiredForCycle.find(requiredPerTeam => (
+    requiredPerTeam.teamId === team.id
+  ))
     return [{
     id: team.id,
     rowData: [
       {
         label: t(`tabelar_view.table_row.${snakeCase(team.type)}`),
-        rowSpan: team.activityTypes.length,
+        rowSpan: team.activityTypes.length + 1,
         colSpan: 1,
       },
       {
@@ -69,6 +67,13 @@ export function TabelarView() {
           colSpan: 1
         }
     ])),
+    ...(teamIndex > 0
+      ? [{
+        label: '',
+        rowSpan: 1,
+        colSpan: 1
+      }]
+      : []),
     {
       label: t('tabelar_view.table_row.quantity'),
       rowSpan: 1,
@@ -101,7 +106,7 @@ export function TabelarView() {
     },
     ],
   }, 
-   ...teamActivities.map((activityType, index) => ({
+   ...team.activityTypes.map((activityType, index) => ({
     id: team.id,
     rowData: [
       {
@@ -111,48 +116,50 @@ export function TabelarView() {
     },
      ...team.days.flatMap(day => {
       const activity = day.activities.find(activity => activity.type === activityType)
+      const activityCell = {
+        label: `${activity?.quantity} ${activity?.unit}`,
+        rowSpan: 1,
+        colSpan: 1
+      };
+
+      if (index !== 0) {
+        return [activityCell];
+      }
+
       return [
+        activityCell,
         {
-          label:`${activity?.quantity} ${activity?.unit}`,
-          rowSpan: 1,
-          colSpan: 1
-        },
-        {...(index === 0 && {
           // todo separate into to cells, different styles
           label: `${day.planedNormaHours} | ${day.actualNormaHours}`,
-          rowSpan: 1,
-          colSpan: teamActivities.length
-        })}
-    ]
+          rowSpan: team.activityTypes.length,
+          colSpan: 1
+        }
+      ];
      }),
+     ...(index === 0 
+      ? [{
+        label: `${tableDummyData.actualAverageDailyUtilizations.find(averageDailyUtilization => (
+          averageDailyUtilization.teamId === team.id
+        ))?.amount ?? "-"}`,
+        rowSpan: team.activityTypes.length,
+        colSpan: 1
+      }] : []
+     ), 
+    ...(requiredForCycleKeys.map(key => ({
+      label: requiredForCyclePerTeam ? `${requiredForCyclePerTeam[key].amount}` : "-",
+      rowSpan: 1,
+      colSpan: 1
+    }))),
+    {
+      label: `${requiredForCyclePerTeam?.totalWorkHours ?? "-"}`,
+      rowSpan: 1,
+      colSpan: 1
+    }
     ]
   }))
 ]
 })
- // const columnOrganisation = 
-  const rowsTest =  teams.flatMap((team) => {
-        const requiredForTeam = tableDummyData.requiredForCycle.find((entry) => entry.teamId === team.id);
-
-        return team.activityTypes.map((activityType, activityIndex) => ({
-          id: `${team.id}-${activityType}`,
-          teamLabel: team.type,
-          activityLabel: t(`tabelar_view.table_row.${snakeCase(activityType)}`),
-          teamRowSpan: activityIndex === 0 ? team.activityTypes.length : undefined,
-          dayCells: team.days.map((day) => {
-            const activity = day.activities.find((dayActivity) => dayActivity.type === activityType);
-            return {
-              quantity: activity ? String(activity.quantity) : "-",
-              unit: activity?.unit ?? "-",
-            };
-          }),
-          quantity: requiredForTeam ? `${requiredForTeam.quantity.amount} ${requiredForTeam.quantity.unit}` : "-",
-          norm: requiredForTeam ? `${requiredForTeam.norma.amount} ${requiredForTeam.norma.unit}` : "-",
-          total: requiredForTeam ? `${requiredForTeam.totalWorkHours}` : "-",
-          hoursPerDay: `${team.workHoursPerDay}`,
-          count: `${team.numberOfEmployees}`,
-          totalLower: `${team.acceptedWorkHours}`,
-        }));
-  });
+ 
   const headerData = [
     "constructionCrew",
     "cycle",
@@ -173,8 +180,8 @@ export function TabelarView() {
             : 1,
     rowSpan:
       key === "actualAverageDailyUtilizations"
-        ? 4
-        : key === "requiredForCycle"
+        ? 3
+        : key === "requiredForCycle" || key === "acceptedWorkHours"
           ? 2
           : key === "constructionCrew"
             ? rowsData.length + 2
@@ -188,13 +195,16 @@ export function TabelarView() {
     "activities",
     ...templateDays.map((day) => day.id),
     templateDays.length,
+    'shiftHours'
   ].map(key => ({
       colSpan: key.toString().includes('day') ? 2 : 1,
       rowSpan: 1,
-      name: typeof key === 'number' 
+      name: typeof key === 'number'
         ? key.toString() 
         : key.includes('day')
         ? `D${key.split('-')[1]}`
+        : key === 'shiftHours'
+        ? tableDummyData.shiftHours.toString()
         : t(`tabular_view.sub_header.${snakeCase(key)}`),
       shouldRotateTextLeft: false
     }));

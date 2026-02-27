@@ -1,33 +1,42 @@
-﻿type TeamDayActivity = {
+type TeamDayActivity = {
     id: number | string,
     type: ActivityTypeEnum,
     quantity: number,
-    material: ActivityMaterialEnum,
+    material: ActivityMaterialEnum | "",
     unit: string,
 }
 type TeamDay = {
     id: number | string,
-    totalMaterialQuantity: number,
-    dailyUtilization: number,
     planedNormaHours: number,
     actualNormaHours: number,
     activities: Array<TeamDayActivity>
 }
 type Team = {
     id: number | string,
-    type: string,
+    type: TeamTypeEnum,
     numberOfEmployees: number,
     workHoursPerDay: number,
     acceptedWorkHours: number,
-    shiftHours: number,
     activityTypes: Array<ActivityTypeEnum>,
     days: Array<TeamDay>
 }
 export enum ActivityTypeEnum {
-    TOTAL_REBAR_QUANTITY = "total_rebar_quantity",
-    TOTAL_DAILY_CONCRETE = "total_daily_concrete",
-    HORIZONTAL_ELEMENT_REINFORCEMENT = "horizontal_element_reinforcement",
-    FORMWORK_ASSEMBLY_DISASSEMBLY = "formwork_assembly_disassembly"
+    COLUMN_REINFORCEMENT = "column_reinforcement",
+    WALL_REINFORCEMENT = "wall_reinforcement",
+    BEAM_REINFORCEMENT = "beam_reinforcement",
+    SLAB_REINFORCEMENT = "slab_reinforcement",
+    STAIRCASE_REINFORCEMENT = "staircase_reinforcement",
+    COLUMN_FORMWORK_ASSEMBLY = "column_formwork_assembly",
+    COLUMN_FORMWORK_DISASSEMBLY = "column_formwork_disassembly",
+    WALL_CONCRETING = "wall_concreting",
+    WALL_FORMWORK_ASSEMBLY = "wall_formwork_assembly",
+    WALL_FORMWORK_DISASSEMBLY = "wall_formwork_disassembly",
+    COLUMN_CONCRETING = "column_concreting",
+    SLAB_FORMWORK_ASSEMBLY = "slab_formwork_assembly",
+        SLAB_FORMWORK_DISASSEMBLY = "slab_formwork_disassembly",
+    TOTAL_MATERIAL_QUANTITY = "total_material_quantity",
+    REQUIRED_EMPLOYEES = "required_employees",
+    DAILY_UTILIZATION = "daily_utilization"
 }
 
 export const activityTypeValues = Object.values(ActivityTypeEnum);
@@ -40,9 +49,19 @@ export enum ActivityMaterialEnum {
 
 export const activityMaterialValues = Object.values(ActivityMaterialEnum);
 
+export enum TeamTypeEnum {
+    TEAM_AV = "team_av",
+    TEAM_TV = "team_tv",
+    TEAM_AH = "team_ah",
+    TEAM_TH = "team_th"
+}
+
+export const teamTypeValues = Object.values(TeamTypeEnum);
+
 type ActualDailyUtilization = {
     id: number | string,
     teamId: number | string,
+    amount: number
 }
 type Measure = {
     id: number | string,
@@ -61,576 +80,1201 @@ type UtilizationOverViewData = {
     teams: Array<Team>,
     actualAverageDailyUtilizations: Array<ActualDailyUtilization>,
     requiredForCycle: Array<RequiredForCycle>,
-    totalNumberOfDays: number
+    totalNumberOfDays: number,
+    shiftHours: number
 }
 
 const tableDummyData: UtilizationOverViewData = {
     teams: [
-            {
-                id: "team-av",
-                type: "Av - armiraci vertikalni AB elementi",
-                numberOfEmployees: 2,
-                workHoursPerDay: 10,
-                acceptedWorkHours: 20,
-                shiftHours: 10,
-                activityTypes: [ActivityTypeEnum.TOTAL_REBAR_QUANTITY],
-                days: [
-                    {
-                        id: "day-1",
-                        totalMaterialQuantity: 602.04,
-                        dailyUtilization: 0,
-                        planedNormaHours: 20,
-                        actualNormaHours: 0,
-                        activities: [
+        {
+            id: "team-av",
+            type: TeamTypeEnum.TEAM_AV,
+            numberOfEmployees: 2,
+            workHoursPerDay: 10,
+            acceptedWorkHours: 20,
+            activityTypes: [
+                ActivityTypeEnum.COLUMN_REINFORCEMENT,
+                ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                ActivityTypeEnum.DAILY_UTILIZATION
+            ],
+            days: [
+                {
+                    id: "day-1",
+                    planedNormaHours: 20,
+                    actualNormaHours: 0,
+                    activities: [
                         {
                             id: "act-av-d1",
-                            type: ActivityTypeEnum.TOTAL_REBAR_QUANTITY,
+                            type: ActivityTypeEnum.COLUMN_REINFORCEMENT,
                             quantity: 602.04,
                             material: ActivityMaterialEnum.REBAR,
                             unit: "kg",
+                        },
+                        {
+                             id: "act-av-d1-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 602.04,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-av-d1-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-av-d1-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 0,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-2",
-                        totalMaterialQuantity: 638.89,
-                        dailyUtilization: 0,
-                        planedNormaHours: 20,
-                        actualNormaHours: 0,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-2",
+                    planedNormaHours: 20,
+                    actualNormaHours: 0,
+                    activities: [
                         {
                             id: "act-av-d2",
-                            type: ActivityTypeEnum.TOTAL_REBAR_QUANTITY,
+                            type: ActivityTypeEnum.COLUMN_REINFORCEMENT,
                             quantity: 638.89,
                             material: ActivityMaterialEnum.REBAR,
                             unit: "kg",
+                        },
+                        {
+                             id: "act-av-d2-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 638.89,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-av-d2-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-av-d2-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 0,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-3",
-                        totalMaterialQuantity: 619.06,
-                        dailyUtilization: 0,
-                        planedNormaHours: 20,
-                        actualNormaHours: 0,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-3",
+                    planedNormaHours: 20,
+                    actualNormaHours: 0,
+                    activities: [
                         {
                             id: "act-av-d3",
-                            type: ActivityTypeEnum.TOTAL_REBAR_QUANTITY,
+                            type: ActivityTypeEnum.COLUMN_REINFORCEMENT,
                             quantity: 619.06,
                             material: ActivityMaterialEnum.REBAR,
                             unit: "kg",
+                        },
+                        {
+                             id: "act-av-d3-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 619.06,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-av-d3-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-av-d3-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 0,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-4",
-                        totalMaterialQuantity: 598.84,
-                        dailyUtilization: 1.048,
-                        planedNormaHours: 20,
-                        actualNormaHours: 22.36,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-4",
+                    planedNormaHours: 20,
+                    actualNormaHours: 22.36,
+                    activities: [
                         {
                             id: "act-av-d4",
-                            type: ActivityTypeEnum.TOTAL_REBAR_QUANTITY,
+                            type: ActivityTypeEnum.COLUMN_REINFORCEMENT,
                             quantity: 598.84,
                             material: ActivityMaterialEnum.REBAR,
                             unit: "kg",
+                        },
+                        {
+                             id: "act-av-d4-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 598.84,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-av-d4-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-av-d4-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1.048,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-5",
-                        totalMaterialQuantity: 597.2,
-                        dailyUtilization: 1.045,
-                        planedNormaHours: 20,
-                        actualNormaHours: 20.96,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-5",
+                    planedNormaHours: 20,
+                    actualNormaHours: 20.96,
+                    activities: [
                         {
                             id: "act-av-d5",
-                            type: ActivityTypeEnum.TOTAL_REBAR_QUANTITY,
+                            type: ActivityTypeEnum.COLUMN_REINFORCEMENT,
                             quantity: 597.2,
                             material: ActivityMaterialEnum.REBAR,
                             unit: "kg",
+                        },
+                        {
+                             id: "act-av-d5-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 597.2,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-av-d5-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-av-d5-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1.045,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-6",
-                        totalMaterialQuantity: 651.46,
-                        dailyUtilization: 1.14,
-                        planedNormaHours: 20,
-                        actualNormaHours: 22.8,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-6",
+                    planedNormaHours: 20,
+                    actualNormaHours: 22.8,
+                    activities: [
                         {
                             id: "act-av-d6",
-                            type: ActivityTypeEnum.TOTAL_REBAR_QUANTITY,
+                            type: ActivityTypeEnum.COLUMN_REINFORCEMENT,
                             quantity: 651.46,
                             material: ActivityMaterialEnum.REBAR,
                             unit: "kg",
+                        },
+                        {
+                             id: "act-av-d6-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 651.46,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-av-d6-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-av-d6-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1.14,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-7",
-                        totalMaterialQuantity: 426.81,
-                        dailyUtilization: 0.8025,
-                        planedNormaHours: 20,
-                        actualNormaHours: 16.05,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-7",
+                    planedNormaHours: 20,
+                    actualNormaHours: 16.05,
+                    activities: [
                         {
                             id: "act-av-d7",
-                            type: ActivityTypeEnum.TOTAL_REBAR_QUANTITY,
+                            type: ActivityTypeEnum.COLUMN_REINFORCEMENT,
                             quantity: 426.81,
                             material: ActivityMaterialEnum.REBAR,
                             unit: "kg",
+                        },
+                        {
+                             id: "act-av-d7-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 426.81,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-av-d7-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-av-d7-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 0.8025,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-8",
-                        totalMaterialQuantity: 577.98,
-                        dailyUtilization: 1.0115,
-                        planedNormaHours: 20,
-                        actualNormaHours: 20.23,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-8",
+                    planedNormaHours: 20,
+                    actualNormaHours: 20.23,
+                    activities: [
                         {
                             id: "act-av-d8",
-                            type: ActivityTypeEnum.TOTAL_REBAR_QUANTITY,
+                            type: ActivityTypeEnum.COLUMN_REINFORCEMENT,
                             quantity: 577.98,
                             material: ActivityMaterialEnum.REBAR,
                             unit: "kg",
+                        },
+                        {
+                             id: "act-av-d8-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 577.98,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-av-d8-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-av-d8-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1.0115,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    }
-                ]
-            },
-            {
-                id: "team-tv",
-                type: "Tv - tesari vertikalni elementi",
-                numberOfEmployees: 7,
-                workHoursPerDay: 10,
-                acceptedWorkHours: 70,
-                shiftHours: 10,
-                activityTypes: [ActivityTypeEnum.TOTAL_DAILY_CONCRETE],
-                days: [
-                    {
-                        id: "day-1",
-                        totalMaterialQuantity: 4.25,
-                        dailyUtilization: 1.0089,
-                        planedNormaHours: 70,
-                        actualNormaHours: 70.62,
-                        activities: [
+                    ]
+                }
+            ]
+        },
+        {
+            id: "team-tv",
+            type: TeamTypeEnum.TEAM_TV,
+            numberOfEmployees: 7,
+            workHoursPerDay: 10,
+            acceptedWorkHours: 70,
+            activityTypes: [
+                ActivityTypeEnum.WALL_CONCRETING,
+                ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                ActivityTypeEnum.DAILY_UTILIZATION
+            ],
+            days: [
+                {
+                    id: "day-1",
+                    planedNormaHours: 70,
+                    actualNormaHours: 70.62,
+                    activities: [
                         {
                             id: "act-tv-d1",
-                            type: ActivityTypeEnum.TOTAL_DAILY_CONCRETE,
+                            type: ActivityTypeEnum.WALL_CONCRETING,
                             quantity: 4.25,
                             material: ActivityMaterialEnum.CONCRETE,
                             unit: "m3",
+                        },
+                        {
+                             id: "act-tv-d1-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 4.25,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-tv-d1-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-tv-d1-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1.0089,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-2",
-                        totalMaterialQuantity: 4.79,
-                        dailyUtilization: 1.0204,
-                        planedNormaHours: 70,
-                        actualNormaHours: 71.43,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-2",
+                    planedNormaHours: 70,
+                    actualNormaHours: 71.43,
+                    activities: [
                         {
                             id: "act-tv-d2",
-                            type: ActivityTypeEnum.TOTAL_DAILY_CONCRETE,
+                            type: ActivityTypeEnum.WALL_CONCRETING,
                             quantity: 4.79,
                             material: ActivityMaterialEnum.CONCRETE,
                             unit: "m3",
+                        },
+                        {
+                             id: "act-tv-d2-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 4.79,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-tv-d2-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-tv-d2-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1.0204,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-3",
-                        totalMaterialQuantity: 2.86,
-                        dailyUtilization: 1.0066,
-                        planedNormaHours: 70,
-                        actualNormaHours: 70.46,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-3",
+                    planedNormaHours: 70,
+                    actualNormaHours: 70.46,
+                    activities: [
                         {
                             id: "act-tv-d3",
-                            type: ActivityTypeEnum.TOTAL_DAILY_CONCRETE,
+                            type: ActivityTypeEnum.WALL_CONCRETING,
                             quantity: 2.86,
                             material: ActivityMaterialEnum.CONCRETE,
                             unit: "m3",
+                        },
+                        {
+                             id: "act-tv-d3-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 2.86,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-tv-d3-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-tv-d3-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1.0066,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-4",
-                        totalMaterialQuantity: 8.64,
-                        dailyUtilization: 0.9467,
-                        planedNormaHours: 70,
-                        actualNormaHours: 66.27,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-4",
+                    planedNormaHours: 70,
+                    actualNormaHours: 66.27,
+                    activities: [
                         {
                             id: "act-tv-d4",
-                            type: ActivityTypeEnum.TOTAL_DAILY_CONCRETE,
+                            type: ActivityTypeEnum.WALL_CONCRETING,
                             quantity: 8.64,
                             material: ActivityMaterialEnum.CONCRETE,
                             unit: "m3",
+                        },
+                        {
+                             id: "act-tv-d4-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 8.64,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-tv-d4-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-tv-d4-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 0.9467,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-5",
-                        totalMaterialQuantity: 4.44,
-                        dailyUtilization: 1.0054,
-                        planedNormaHours: 70,
-                        actualNormaHours: 70.38,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-5",
+                    planedNormaHours: 70,
+                    actualNormaHours: 70.38,
+                    activities: [
                         {
                             id: "act-tv-d5",
-                            type: ActivityTypeEnum.TOTAL_DAILY_CONCRETE,
+                            type: ActivityTypeEnum.WALL_CONCRETING,
                             quantity: 4.44,
                             material: ActivityMaterialEnum.CONCRETE,
                             unit: "m3",
+                        },
+                        {
+                             id: "act-tv-d5-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 4.44,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-tv-d5-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-tv-d5-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1.0054,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-6",
-                        totalMaterialQuantity: 9.34,
-                        dailyUtilization: 0.9514,
-                        planedNormaHours: 70,
-                        actualNormaHours: 66.6,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-6",
+                    planedNormaHours: 70,
+                    actualNormaHours: 66.6,
+                    activities: [
                         {
                             id: "act-tv-d6",
-                            type: ActivityTypeEnum.TOTAL_DAILY_CONCRETE,
+                            type: ActivityTypeEnum.WALL_CONCRETING,
                             quantity: 9.34,
                             material: ActivityMaterialEnum.CONCRETE,
                             unit: "m3",
+                        },
+                        {
+                             id: "act-tv-d6-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 9.34,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-tv-d6-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-tv-d6-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 0.9514,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-7",
-                        totalMaterialQuantity: 0.4,
-                        dailyUtilization: 0.9793,
-                        planedNormaHours: 70,
-                        actualNormaHours: 68.55,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-7",
+                    planedNormaHours: 70,
+                    actualNormaHours: 68.55,
+                    activities: [
                         {
                             id: "act-tv-d7",
-                            type: ActivityTypeEnum.TOTAL_DAILY_CONCRETE,
+                            type: ActivityTypeEnum.WALL_CONCRETING,
                             quantity: 0.4,
                             material: ActivityMaterialEnum.CONCRETE,
                             unit: "m3",
+                        },
+                        {
+                             id: "act-tv-d7-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 0.4,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-tv-d7-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-tv-d7-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 0.9793,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-8",
-                        totalMaterialQuantity: 4.45,
-                        dailyUtilization: 0.9957,
-                        planedNormaHours: 70,
-                        actualNormaHours: 69.7,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-8",
+                    planedNormaHours: 70,
+                    actualNormaHours: 69.7,
+                    activities: [
                         {
                             id: "act-tv-d8",
-                            type: ActivityTypeEnum.TOTAL_DAILY_CONCRETE,
+                            type: ActivityTypeEnum.WALL_CONCRETING,
                             quantity: 4.45,
                             material: ActivityMaterialEnum.CONCRETE,
                             unit: "m3",
+                        },
+                        {
+                             id: "act-tv-d8-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 4.45,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-tv-d8-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-tv-d8-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 0.9957,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    }
-                ]
-            },
-            {
-                id: "team-ah",
-                type: "Ah - armiraci horizontalni AB elementi",
-                numberOfEmployees: 9,
-                workHoursPerDay: 10,
-                acceptedWorkHours: 90,
-                shiftHours: 10,
-                activityTypes: [ActivityTypeEnum.HORIZONTAL_ELEMENT_REINFORCEMENT],
-                days: [
-                    {
-                        id: "day-1",
-                        totalMaterialQuantity: 22.44,
-                        dailyUtilization: 1,
-                        planedNormaHours: 90,
-                        actualNormaHours: 90,
-                        activities: [
+                    ]
+                }
+            ]
+        },
+        {
+            id: "team-ah",
+            type: TeamTypeEnum.TEAM_AH,
+            numberOfEmployees: 9,
+            workHoursPerDay: 10,
+            acceptedWorkHours: 90,
+            activityTypes: [
+                ActivityTypeEnum.BEAM_REINFORCEMENT,
+                ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                ActivityTypeEnum.DAILY_UTILIZATION
+            ],
+            days: [
+                {
+                    id: "day-1",
+                    planedNormaHours: 90,
+                    actualNormaHours: 90,
+                    activities: [
                         {
                             id: "act-ah-d1",
-                            type: ActivityTypeEnum.HORIZONTAL_ELEMENT_REINFORCEMENT,
+                            type: ActivityTypeEnum.BEAM_REINFORCEMENT,
                             quantity: 22.44,
                             material: ActivityMaterialEnum.REBAR,
                             unit: "kg",
+                        },
+                        {
+                             id: "act-ah-d1-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 22.44,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-ah-d1-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-ah-d1-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-2",
-                        totalMaterialQuantity: 0,
-                        dailyUtilization: 1,
-                        planedNormaHours: 90,
-                        actualNormaHours: 90,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-2",
+                    planedNormaHours: 90,
+                    actualNormaHours: 90,
+                    activities: [
                         {
                             id: "act-ah-d2",
-                            type: ActivityTypeEnum.HORIZONTAL_ELEMENT_REINFORCEMENT,
+                            type: ActivityTypeEnum.BEAM_REINFORCEMENT,
                             quantity: 0,
                             material: ActivityMaterialEnum.REBAR,
                             unit: "kg",
+                        },
+                        {
+                             id: "act-ah-d2-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 0,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-ah-d2-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-ah-d2-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-3",
-                        totalMaterialQuantity: 2454.27,
-                        dailyUtilization: 1,
-                        planedNormaHours: 90,
-                        actualNormaHours: 90,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-3",
+                    planedNormaHours: 90,
+                    actualNormaHours: 90,
+                    activities: [
                         {
                             id: "act-ah-d3",
-                            type: ActivityTypeEnum.HORIZONTAL_ELEMENT_REINFORCEMENT,
+                            type: ActivityTypeEnum.BEAM_REINFORCEMENT,
                             quantity: 2454.27,
                             material: ActivityMaterialEnum.REBAR,
                             unit: "kg",
+                        },
+                        {
+                             id: "act-ah-d3-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 2454.27,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-ah-d3-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-ah-d3-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-4",
-                        totalMaterialQuantity: 2454.27,
-                        dailyUtilization: 1,
-                        planedNormaHours: 90,
-                        actualNormaHours: 90,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-4",
+                    planedNormaHours: 90,
+                    actualNormaHours: 90,
+                    activities: [
                         {
                             id: "act-ah-d4",
-                            type: ActivityTypeEnum.HORIZONTAL_ELEMENT_REINFORCEMENT,
+                            type: ActivityTypeEnum.BEAM_REINFORCEMENT,
                             quantity: 2454.27,
                             material: ActivityMaterialEnum.REBAR,
                             unit: "kg",
+                        },
+                        {
+                             id: "act-ah-d4-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 2454.27,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-ah-d4-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-ah-d4-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-5",
-                        totalMaterialQuantity: 2454.27,
-                        dailyUtilization: 1,
-                        planedNormaHours: 90,
-                        actualNormaHours: 90,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-5",
+                    planedNormaHours: 90,
+                    actualNormaHours: 90,
+                    activities: [
                         {
                             id: "act-ah-d5",
-                            type: ActivityTypeEnum.HORIZONTAL_ELEMENT_REINFORCEMENT,
+                            type: ActivityTypeEnum.BEAM_REINFORCEMENT,
                             quantity: 2454.27,
                             material: ActivityMaterialEnum.REBAR,
                             unit: "kg",
+                        },
+                        {
+                             id: "act-ah-d5-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 2454.27,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-ah-d5-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-ah-d5-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-6",
-                        totalMaterialQuantity: 2454.27,
-                        dailyUtilization: 1,
-                        planedNormaHours: 90,
-                        actualNormaHours: 90,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-6",
+                    planedNormaHours: 90,
+                    actualNormaHours: 90,
+                    activities: [
                         {
                             id: "act-ah-d6",
-                            type: ActivityTypeEnum.HORIZONTAL_ELEMENT_REINFORCEMENT,
+                            type: ActivityTypeEnum.BEAM_REINFORCEMENT,
                             quantity: 2454.27,
                             material: ActivityMaterialEnum.REBAR,
                             unit: "kg",
+                        },
+                        {
+                             id: "act-ah-d6-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 2454.27,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-ah-d6-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-ah-d6-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-7",
-                        totalMaterialQuantity: 2454.27,
-                        dailyUtilization: 1,
-                        planedNormaHours: 90,
-                        actualNormaHours: 90,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-7",
+                    planedNormaHours: 90,
+                    actualNormaHours: 90,
+                    activities: [
                         {
                             id: "act-ah-d7",
-                            type: ActivityTypeEnum.HORIZONTAL_ELEMENT_REINFORCEMENT,
+                            type: ActivityTypeEnum.BEAM_REINFORCEMENT,
                             quantity: 2454.27,
                             material: ActivityMaterialEnum.REBAR,
                             unit: "kg",
+                        },
+                        {
+                             id: "act-ah-d7-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 2454.27,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-ah-d7-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-ah-d7-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-8",
-                        totalMaterialQuantity: 2457.27,
-                        dailyUtilization: 1,
-                        planedNormaHours: 90,
-                        actualNormaHours: 90,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-8",
+                    planedNormaHours: 90,
+                    actualNormaHours: 90,
+                    activities: [
                         {
                             id: "act-ah-d8",
-                            type: ActivityTypeEnum.HORIZONTAL_ELEMENT_REINFORCEMENT,
+                            type: ActivityTypeEnum.BEAM_REINFORCEMENT,
                             quantity: 2457.27,
                             material: ActivityMaterialEnum.REBAR,
                             unit: "kg",
+                        },
+                        {
+                             id: "act-ah-d8-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 2457.27,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-ah-d8-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-ah-d8-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    }
-                ]
-            },
-            {
-                id: "team-th",
-                type: "Th - tesari grede, ploca i stepenista",
-                numberOfEmployees: 18,
-                workHoursPerDay: 10,
-                acceptedWorkHours: 180,
-                shiftHours: 10,
-                activityTypes: [ActivityTypeEnum.FORMWORK_ASSEMBLY_DISASSEMBLY],
-                days: [
-                    {
-                        id: "day-1",
-                        totalMaterialQuantity: 66.14,
-                        dailyUtilization: 1.0437,
-                        planedNormaHours: 180,
-                        actualNormaHours: 187.87,
-                        activities: [
+                    ]
+                }
+            ]
+        },
+        {
+            id: "team-th",
+            type: TeamTypeEnum.TEAM_TH,
+            numberOfEmployees: 18,
+            workHoursPerDay: 10,
+            acceptedWorkHours: 180,
+            activityTypes: [
+                ActivityTypeEnum.SLAB_FORMWORK_ASSEMBLY,
+                ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                ActivityTypeEnum.DAILY_UTILIZATION
+            ],
+            days: [
+                {
+                    id: "day-1",
+                    planedNormaHours: 180,
+                    actualNormaHours: 187.87,
+                    activities: [
                         {
                             id: "act-th-d1",
-                            type: ActivityTypeEnum.FORMWORK_ASSEMBLY_DISASSEMBLY,
+                            type: ActivityTypeEnum.SLAB_FORMWORK_ASSEMBLY,
                             quantity: 66.14,
                             material: ActivityMaterialEnum.FORMWORK,
                             unit: "m2",
+                        },
+                        {
+                             id: "act-th-d1-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 66.14,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-th-d1-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-th-d1-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1.0437,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-2",
-                        totalMaterialQuantity: 187.87,
-                        dailyUtilization: 1.0338,
-                        planedNormaHours: 180,
-                        actualNormaHours: 186.08,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-2",
+                    planedNormaHours: 180,
+                    actualNormaHours: 186.08,
+                    activities: [
                         {
                             id: "act-th-d2",
-                            type: ActivityTypeEnum.FORMWORK_ASSEMBLY_DISASSEMBLY,
+                            type: ActivityTypeEnum.SLAB_FORMWORK_ASSEMBLY,
                             quantity: 187.87,
                             material: ActivityMaterialEnum.FORMWORK,
                             unit: "m2",
+                        },
+                        {
+                             id: "act-th-d2-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 187.87,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-th-d2-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-th-d2-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1.0338,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-3",
-                        totalMaterialQuantity: 62.91,
-                        dailyUtilization: 1.0246,
-                        planedNormaHours: 180,
-                        actualNormaHours: 184.43,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-3",
+                    planedNormaHours: 180,
+                    actualNormaHours: 184.43,
+                    activities: [
                         {
                             id: "act-th-d3",
-                            type: ActivityTypeEnum.FORMWORK_ASSEMBLY_DISASSEMBLY,
+                            type: ActivityTypeEnum.SLAB_FORMWORK_ASSEMBLY,
                             quantity: 62.91,
                             material: ActivityMaterialEnum.FORMWORK,
                             unit: "m2",
+                        },
+                        {
+                             id: "act-th-d3-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 62.91,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-th-d3-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-th-d3-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1.0246,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-4",
-                        totalMaterialQuantity: 186.08,
-                        dailyUtilization: 1.0326,
-                        planedNormaHours: 180,
-                        actualNormaHours: 185.87,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-4",
+                    planedNormaHours: 180,
+                    actualNormaHours: 185.87,
+                    activities: [
                         {
                             id: "act-th-d4",
-                            type: ActivityTypeEnum.FORMWORK_ASSEMBLY_DISASSEMBLY,
+                            type: ActivityTypeEnum.SLAB_FORMWORK_ASSEMBLY,
                             quantity: 186.08,
                             material: ActivityMaterialEnum.FORMWORK,
                             unit: "m2",
+                        },
+                        {
+                             id: "act-th-d4-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 186.08,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-th-d4-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-th-d4-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1.0326,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-5",
-                        totalMaterialQuantity: 50.68,
-                        dailyUtilization: 1.0393,
-                        planedNormaHours: 180,
-                        actualNormaHours: 187.08,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-5",
+                    planedNormaHours: 180,
+                    actualNormaHours: 187.08,
+                    activities: [
                         {
                             id: "act-th-d5",
-                            type: ActivityTypeEnum.FORMWORK_ASSEMBLY_DISASSEMBLY,
+                            type: ActivityTypeEnum.SLAB_FORMWORK_ASSEMBLY,
                             quantity: 50.68,
                             material: ActivityMaterialEnum.FORMWORK,
                             unit: "m2",
+                        },
+                        {
+                             id: "act-th-d5-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 50.68,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-th-d5-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-th-d5-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1.0393,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-6",
-                        totalMaterialQuantity: 184.43,
-                        dailyUtilization: 1.0381,
-                        planedNormaHours: 180,
-                        actualNormaHours: 186.85,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-6",
+                    planedNormaHours: 180,
+                    actualNormaHours: 186.85,
+                    activities: [
                         {
                             id: "act-th-d6",
-                            type: ActivityTypeEnum.FORMWORK_ASSEMBLY_DISASSEMBLY,
+                            type: ActivityTypeEnum.SLAB_FORMWORK_ASSEMBLY,
                             quantity: 184.43,
                             material: ActivityMaterialEnum.FORMWORK,
                             unit: "m2",
+                        },
+                        {
+                             id: "act-th-d6-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 184.43,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-th-d6-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-th-d6-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1.0381,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-7",
-                        totalMaterialQuantity: 38.72,
-                        dailyUtilization: 1.0389,
-                        planedNormaHours: 180,
-                        actualNormaHours: 186.01,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-7",
+                    planedNormaHours: 180,
+                    actualNormaHours: 186.01,
+                    activities: [
                         {
                             id: "act-th-d7",
-                            type: ActivityTypeEnum.FORMWORK_ASSEMBLY_DISASSEMBLY,
+                            type: ActivityTypeEnum.SLAB_FORMWORK_ASSEMBLY,
                             quantity: 38.72,
                             material: ActivityMaterialEnum.FORMWORK,
                             unit: "m2",
+                        },
+                        {
+                             id: "act-th-d7-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 38.72,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-th-d7-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-th-d7-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 1.0389,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    },
-                    {
-                        id: "day-8",
-                        totalMaterialQuantity: 185.87,
-                        dailyUtilization: 0,
-                        planedNormaHours: 180,
-                        actualNormaHours: 0,
-                        activities: [
+                    ]
+                },
+                {
+                    id: "day-8",
+                    planedNormaHours: 180,
+                    actualNormaHours: 0,
+                    activities: [
                         {
                             id: "act-th-d8",
-                            type: ActivityTypeEnum.FORMWORK_ASSEMBLY_DISASSEMBLY,
+                            type: ActivityTypeEnum.SLAB_FORMWORK_ASSEMBLY,
                             quantity: 185.87,
                             material: ActivityMaterialEnum.FORMWORK,
                             unit: "m2",
+                        },
+                        {
+                             id: "act-th-d8-total-material-quantity",
+                             type: ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
+                             quantity: 185.87,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-th-d8-required-employees",
+                             type: ActivityTypeEnum.REQUIRED_EMPLOYEES,
+                             quantity: 7,
+                             material: "",
+                             unit: "",
+                        },
+                        {
+                             id: "act-th-d8-daily-utilization",
+                             type: ActivityTypeEnum.DAILY_UTILIZATION,
+                             quantity: 0,
+                             material: "",
+                             unit: "",
                         }
-                        ]
-                    }
-                ]
-            }
+                    ]
+                }
+            ]
+        }
     ],
     actualAverageDailyUtilizations: [
-{ id: "util-av", teamId: "team-av" },
-        { id: "util-tv", teamId: "team-tv" },
-        { id: "util-ah", teamId: "team-ah" },
-        { id: "util-th", teamId: "team-th" }
+        { id: "util-av", teamId: "team-av", amount: 1.0068 },
+        { id: "util-tv", teamId: "team-tv", amount: 0.9893 },
+        { id: "util-ah", teamId: "team-ah", amount: 1 },
+        { id: "util-th", teamId: "team-th", amount: 1.0314 }
     ],
     requiredForCycle: [
-{
+        {
             id: "req-av",
             teamId: "team-av",
             activityId: "act-av-d1",
@@ -663,7 +1307,10 @@ const tableDummyData: UtilizationOverViewData = {
             totalWorkHours: 186.78
         }
     ],
-    totalNumberOfDays: 8
+    totalNumberOfDays: 8,
+    shiftHours: 10
 }
 
 export default tableDummyData;
+
+
