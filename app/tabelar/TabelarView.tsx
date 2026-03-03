@@ -38,144 +38,149 @@ export function TabelarView() {
   const templateDays = teams[0]?.days ?? [];
   const requiredForCycleKeys = ["quantity", "norma"] as const;
 
-    // reducer logic --> should depend on table type and enum values specific for a table
+  // reducer logic --> should depend on table type and enum values specific for a table
   const rowsData: TableRowData[] = teams.flatMap((team, teamIndex) => {
-  const requiredForCyclePerTeam = tableDummyData.requiredForCycle.find(requiredPerTeam => (
-    requiredPerTeam.teamId === team.id
-  ))
+    const requiredForCyclePerTeam = tableDummyData.requiredForCycle.find(requiredPerTeam => (
+      requiredPerTeam.teamId === team.id
+    ))
     return [{
-    id: team.id,
-    rowData: [
-      {
-        label: t(`tabelar_view.table_row.${snakeCase(team.type)}`),
-        rowSpan: team.activityTypes.length + 1,
-        colSpan: 1,
-      },
-      {
-        label: '',
-        rowSpan: 1,
-        colSpan: 1
-      },
-      ...team.days.flatMap(day => ([
+      id: team.id,
+      rowData: [
         {
-          label: t(`tabelar_view.team_short_name.${snakeCase(team.type)}`) + `, d${day.id.toString().split('-')[1]}`,
+          label: t(`tabelar_view.table_row.${snakeCase(team.type)}`),
+          rowSpan: team.activityTypes.length + 1,
+          colSpan: 1,
+        },
+        {
+          label: '',
+          rowSpan: 1,
+          colSpan: 1
+        },
+        ...team.days.flatMap(day => ([
+          {
+            label: t(`tabelar_view.team_short_name.${snakeCase(team.type)}`) + `, d${day.id.toString().split('-')[1]}`,
+            rowSpan: 1,
+            colSpan: 1
+          },
+          {
+            label: `D${day.id.toString().split('-')[1]} [h]`,
+            rowSpan: 1,
+            colSpan: 1
+          }
+        ])),
+        ...(teamIndex > 0
+          ? [{
+            label: '',
+            rowSpan: 1,
+            colSpan: 1
+          }]
+          : []),
+        {
+          label: t('tabelar_view.table_row.quantity'),
           rowSpan: 1,
           colSpan: 1
         },
         {
-          label: `D${day.id.toString().split('-')[1]} [h]`,
+          label: t('tabelar_view.table_row.norma'),
           rowSpan: 1,
           colSpan: 1
-        }
-    ])),
-    ...(teamIndex > 0
-      ? [{
-        label: '',
-        rowSpan: 1,
-        colSpan: 1
-      }]
-      : []),
-    {
-      label: t('tabelar_view.table_row.quantity'),
-      rowSpan: 1,
-      colSpan: 1
-    },
-    {
-      label: t('tabelar_view.table_row.norma'),
-      rowSpan: 1,
-      colSpan: 1
-    },
-    {
-      label: t('tabelar_view.table_row.total'),
-      rowSpan: 1,
-      colSpan: 1
-    },
-    {
-      label: t('tabelar_view.table_row.hours_per_day'),
-      rowSpan: 1,
-      colSpan: 1
-    },
-    {
-      label: t('tabelar_view.table_row.number_of_employees'),
-      rowSpan: 1,
-      colSpan: 1
-    },
-    {
-      label: t('tabelar_view.table_row.total_work_hours'),
-      rowSpan: 1,
-      colSpan: 1
-    },
-    ],
-  }, 
-   ...team.activityTypes.map((activityType, index) => ({
-    id: team.id,
-    rowData: [
-      {
-      label: t(`tabelar_view.table_row.${snakeCase(activityType)}`),
-      rowSpan: 1,
-      colSpan: 1
-    },
-     ...team.days.flatMap(day => {
-      const activity = day.activities.find(activity => activity.type === activityType)
-      const activityCell = {
-        label: `${activity?.quantity} ${activity?.unit}`,
-        rowSpan: 1,
-        colSpan: 1
-      };
-
-      if (index !== 0) {
-        return [activityCell];
-      }
-
-      return [
-        activityCell,
+        },
         {
-          // todo separate into to cells, different styles
-          label: `${day.planedNormaHours} | ${day.actualNormaHours}`,
-          rowSpan: team.activityTypes.length,
+          label: t('tabelar_view.table_row.total'),
+          rowSpan: 1,
           colSpan: 1
-        }
-      ];
-     }),
-     ...(index === 0 
-      ? [{
-        label: `${tableDummyData.actualAverageDailyUtilizations.find(averageDailyUtilization => (
-          averageDailyUtilization.teamId === team.id
-        ))?.amount ?? "-"}`,
-        rowSpan: team.activityTypes.length,
-        colSpan: 1
-      }] : []
-     ), 
-    ...(requiredForCycleKeys.map(key => ({
-      label: requiredForCyclePerTeam ? `${requiredForCyclePerTeam[key].amount}` : "-",
-      rowSpan: 1,
-      colSpan: 1
-    }))),
-    {
-      label: `${requiredForCyclePerTeam?.totalWorkHours ?? "-"}`,
-      rowSpan: 1,
-      colSpan: 1
+        },
+        {
+          label: t('tabelar_view.table_row.hours_per_day'),
+          rowSpan: 1,
+          colSpan: 1
+        },
+        {
+          label: t('tabelar_view.table_row.number_of_employees'),
+          rowSpan: 1,
+          colSpan: 1
+        },
+        {
+          label: t('tabelar_view.table_row.total_work_hours'),
+          rowSpan: 1,
+          colSpan: 1
+        },
+      ],
     },
-    {
-      label: `${team?.workHoursPerDay ?? "-"}`,
-      rowSpan: 1,
-      colSpan: 1
-    },
-    {
-      label: `${team?.numberOfEmployees ?? "-"}`,
-      rowSpan: team.activityTypes.length,
-      colSpan: 1
-    },
-    {
-      label: `${team?.totalWorkHours ?? "-"}`,
-      rowSpan: team.activityTypes.length,
-      colSpan: 1
-    }
+    ...team.activityTypes.map((activityType, index) => ({
+      id: team.id,
+      rowData: [
+        {
+          label: t(`tabelar_view.table_row.${snakeCase(activityType)}`),
+          rowSpan: 1,
+          colSpan: 1
+        },
+        ...team.days.flatMap(day => {
+          const activity = day.activities.find(activity => activity.type === activityType)
+          const activityCell = {
+            label: `${activity?.quantity} ${activity?.unit}`,
+            rowSpan: 1,
+            colSpan: 1
+          };
+
+          if (index !== 0) {
+            return [activityCell];
+          }
+
+          return [
+            activityCell,
+            {
+              // todo separate into to cells, different styles
+              label: `${day.planedNormaHours} | ${day.actualNormaHours}`,
+              rowSpan: team.activityTypes.length,
+              colSpan: 1
+            }
+          ];
+        }),
+        ...(index === 0
+          ? [{
+            label: `${tableDummyData.actualAverageDailyUtilizations.find(averageDailyUtilization => (
+              averageDailyUtilization.teamId === team.id
+            ))?.amount ?? "-"}`,
+            rowSpan: team.activityTypes.length,
+            colSpan: 1
+          }] : []
+        ),
+        ...(requiredForCycleKeys.map(key => ({
+          label: requiredForCyclePerTeam ? `${requiredForCyclePerTeam[key].amount}` : "-",
+          rowSpan: 1,
+          colSpan: 1
+        }))),
+        {
+          label: `${requiredForCyclePerTeam?.totalWorkHours ?? "-"}`,
+          rowSpan: 1,
+          colSpan: 1
+        },
+        ...(index === 0
+          ? [
+
+            {
+              label: `${team?.workHoursPerDay ?? "-"}`,
+              rowSpan: 1,
+              colSpan: 1
+            },
+            {
+              label: `${team?.numberOfEmployees ?? "-"}`,
+              rowSpan: team.activityTypes.length,
+              colSpan: 1
+            },
+            {
+              label: `${team?.totalWorkHours ?? "-"}`,
+              rowSpan: team.activityTypes.length,
+              colSpan: 1
+            }
+          ] : []
+        )
+      ]
+    })),
     ]
-  }))
-]
-})
- 
+  })
+
   const headerData: TableHeaderColumn[] = [
     "constructionCrew",
     "cycle",
@@ -213,26 +218,25 @@ export function TabelarView() {
     templateDays.length,
     'shiftHours'
   ].map(key => ({
-      colSpan: key.toString().includes('day') ? 2 : 1,
-      rowSpan: 1,
-      name: typeof key === 'number'
-        ? key.toString() 
-        : key.includes('day')
+    colSpan: key.toString().includes('day') ? 2 : 1,
+    rowSpan: 1,
+    name: typeof key === 'number'
+      ? key.toString()
+      : key.includes('day')
         ? `D${key.split('-')[1]}`
         : key === 'shiftHours'
-        ? tableDummyData.shiftHours.toString()
-        : t(`tabular_view.sub_header.${snakeCase(key)}`),
-      shouldRotateTextLeft: false
-    }));
+          ? tableDummyData.shiftHours.toString()
+          : t(`tabular_view.sub_header.${snakeCase(key)}`),
+    shouldRotateTextLeft: false
+  }));
   // end reducer logic
 
   return (
     <div className="mx-auto flex max-w-7xl gap-5">
       <div className="relative">
         <aside
-          className={`rounded-xl border bg-gradient-to-b from-[#111820] to-[#0d131b] shadow-[0_10px_25px_rgba(0,0,0,0.4)] transition-all duration-300 ${
-            isSidePanelOpen ? "w-80 border-slate-600/40 p-5" : "w-0 border-transparent p-0"
-          }`}
+          className={`rounded-xl border bg-gradient-to-b from-[#111820] to-[#0d131b] shadow-[0_10px_25px_rgba(0,0,0,0.4)] transition-all duration-300 ${isSidePanelOpen ? "w-80 border-slate-600/40 p-5" : "w-0 border-transparent p-0"
+            }`}
         >
           {isSidePanelOpen && (
             <div className="min-w-64 space-y-4">
@@ -265,8 +269,8 @@ export function TabelarView() {
             <table className="min-w-full border-collapse text-sm text-slate-200">
               <tbody>
                 <TableHeader headerData={headerData} />
-                <TableSubHeader subHeaderData={subHeaderData}/>
-                <TableRows rowsData={rowsData}/>
+                <TableSubHeader subHeaderData={subHeaderData} />
+                <TableRows rowsData={rowsData} />
               </tbody>
             </table>
           </div>
