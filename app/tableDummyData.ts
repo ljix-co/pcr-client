@@ -17,6 +17,7 @@ type Team = {
     numberOfEmployees: number,
     workHoursPerDay: number,
     acceptedWorkHours: number,
+    totalWorkHours: number,
     activityTypes: Array<ActivityTypeEnum>,
     days: Array<TeamDay>
 }
@@ -92,6 +93,7 @@ const tableDummyData: UtilizationOverViewData = {
             numberOfEmployees: 2,
             workHoursPerDay: 10,
             acceptedWorkHours: 20,
+            totalWorkHours: 160,
             activityTypes: [
                 ActivityTypeEnum.COLUMN_REINFORCEMENT,
                 ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
@@ -387,6 +389,7 @@ const tableDummyData: UtilizationOverViewData = {
             numberOfEmployees: 7,
             workHoursPerDay: 10,
             acceptedWorkHours: 70,
+            totalWorkHours: 560,
             activityTypes: [
                 ActivityTypeEnum.WALL_CONCRETING,
                 ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
@@ -682,6 +685,7 @@ const tableDummyData: UtilizationOverViewData = {
             numberOfEmployees: 9,
             workHoursPerDay: 10,
             acceptedWorkHours: 90,
+            totalWorkHours: 720,
             activityTypes: [
                 ActivityTypeEnum.BEAM_REINFORCEMENT,
                 ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,
@@ -977,6 +981,7 @@ const tableDummyData: UtilizationOverViewData = {
             numberOfEmployees: 18,
             workHoursPerDay: 10,
             acceptedWorkHours: 180,
+            totalWorkHours: 1440,
             activityTypes: [
                 ActivityTypeEnum.SLAB_FORMWORK_ASSEMBLY,
                 ActivityTypeEnum.TOTAL_MATERIAL_QUANTITY,

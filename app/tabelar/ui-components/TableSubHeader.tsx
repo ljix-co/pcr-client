@@ -1,5 +1,6 @@
 import { useTranslation } from "@/app/i18n/TranslationProvider";
 import { snakeCase } from "change-case";
+import type { SubHeaderProps } from "@/app/types/tableTypes";
 
 export function TableSubHeader({subHeaderData}: SubHeaderProps) {
   const { t } = useTranslation();

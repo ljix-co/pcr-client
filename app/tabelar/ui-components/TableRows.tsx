@@ -1,15 +1,4 @@
-type TableRowData = {
-  id: string | number;
-  rowData: Array<{
-    label?: string | undefined,
-    rowSpan?: number | undefined,
-    colSpan?: number | undefined
-  }>
-};
-
-type TableRowsProps = {
-  rowsData: TableRowData[];
-};
+import type { TableRowsProps } from "@/app/types/tableTypes";
 
 export function TableRows({ rowsData }: TableRowsProps) {
   return (

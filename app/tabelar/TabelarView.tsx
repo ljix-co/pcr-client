@@ -8,6 +8,7 @@ import { TableHeader } from "./ui-components/TableHeader";
 import { TableRows } from "./ui-components/TableRows";
 import { TableSubHeader } from "./ui-components/TableSubHeader";
 import { snakeCase } from "change-case";
+import type { TableHeaderColumn, TableRowData, TableSubHeaderColumn } from "../types/tableTypes";
 
 function getDurationDays(startDate: string, endDate: string) {
   if (!startDate || !endDate) {
@@ -38,7 +39,7 @@ export function TabelarView() {
   const requiredForCycleKeys = ["quantity", "norma"] as const;
 
     // reducer logic --> should depend on table type and enum values specific for a table
-  const rowsData = teams.flatMap((team, teamIndex) => {
+  const rowsData: TableRowData[] = teams.flatMap((team, teamIndex) => {
   const requiredForCyclePerTeam = tableDummyData.requiredForCycle.find(requiredPerTeam => (
     requiredPerTeam.teamId === team.id
   ))
@@ -154,13 +155,28 @@ export function TabelarView() {
       label: `${requiredForCyclePerTeam?.totalWorkHours ?? "-"}`,
       rowSpan: 1,
       colSpan: 1
+    },
+    {
+      label: `${team?.workHoursPerDay ?? "-"}`,
+      rowSpan: 1,
+      colSpan: 1
+    },
+    {
+      label: `${team?.numberOfEmployees ?? "-"}`,
+      rowSpan: team.activityTypes.length,
+      colSpan: 1
+    },
+    {
+      label: `${team?.totalWorkHours ?? "-"}`,
+      rowSpan: team.activityTypes.length,
+      colSpan: 1
     }
     ]
   }))
 ]
 })
  
-  const headerData = [
+  const headerData: TableHeaderColumn[] = [
     "constructionCrew",
     "cycle",
     "days",
@@ -190,7 +206,7 @@ export function TabelarView() {
     shouldRotateTextLeft: key === "constructionCrew",
   }));
 
-  const subHeaderData = [
+  const subHeaderData: TableSubHeaderColumn[] = [
     "teams",
     "activities",
     ...templateDays.map((day) => day.id),
