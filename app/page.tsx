@@ -1,5 +1,5 @@
-import { GraphicalView } from "./root/GraphicalView";
+import { ProjectsHomeView } from "./root/ProjectsHomeView";
 
 export default function Home() {
-  return <GraphicalView />;
+  return <ProjectsHomeView />;
 }
