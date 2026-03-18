@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 import { useTranslation } from "../i18n/TranslationProvider";
-import { PlanningControls } from "./PlanningControls";
+import { PlanningControls } from "../root/PlanningControls";
+import { useProjectStore } from "../stores/projectStore";
 
 type UploadedFile = {
   id: string;
@@ -12,6 +14,10 @@ type UploadedFile = {
 
 export function GraphicalView() {
   const { t } = useTranslation();
+  const params = useParams<{ projectId?: string }>();
+  const projectIdFromRoute = params?.projectId;
+  const selectedProjectId = useProjectStore((state) => state.selectedProjectId);
+  const router = useRouter();
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const [selectedFileId, setSelectedFileId] = useState("");
   const [textPreview, setTextPreview] = useState("");
@@ -63,6 +69,12 @@ export function GraphicalView() {
 
     return URL.createObjectURL(selectedFile.file);
   }, [selectedFile, isImageFile, isPdfFile]);
+
+  useEffect(() => {
+    if (!selectedProjectId && !projectIdFromRoute) {
+      router.replace("/");
+    }
+  }, [projectIdFromRoute, router, selectedProjectId]);
 
   useEffect(() => {
     return () => {

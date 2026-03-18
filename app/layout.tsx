@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { HeaderTabs } from "./ui-components/HeaderTabs";
-import { PlanningProvider } from "./root/PlanningContext";
 import { TranslationProvider } from "./i18n/TranslationProvider";
 
 const geistSans = Geist({
@@ -31,12 +30,10 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} min-h-screen bg-[#171d27] text-slate-100 antialiased`}
       >
         <TranslationProvider>
-          <PlanningProvider>
-            <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#2b3848_0%,_#171d27_45%,_#11151d_100%)]">
-              <HeaderTabs />
-              <main className="px-6 py-6">{children}</main>
-            </div>
-          </PlanningProvider>
+          <div className="min-h-screen bg-[radial-gradient(circle_at_top,_#2b3848_0%,_#171d27_45%,_#11151d_100%)]">
+            <HeaderTabs />
+            <main className="px-6 py-6">{children}</main>
+          </div>
         </TranslationProvider>
       </body>
     </html>

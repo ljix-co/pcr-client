@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useTranslation } from "../i18n/TranslationProvider";
-import { usePlanning } from "./PlanningContext";
+import { useProjectStore } from "../stores/projectStore";
+import { TEAM_TYPE_VALUES, type TeamType } from "../types/pcrDomainTypes";
 
 function formatDate(value: string, localeCode: string) {
   if (!value) {
@@ -69,9 +70,18 @@ function getCalendarDays(viewDate: Date) {
 
 export function PlanningControls() {
   const { locale, t } = useTranslation();
-  const { teamCount, setTeamCount, startDate, setStartDate, endDate, setEndDate } =
-    usePlanning();
+  const selectedTeamTypes = useProjectStore((state) => state.selectedTeamTypes);
+  const startDate = useProjectStore((state) => state.startDate);
+  const endDate = useProjectStore((state) => state.endDate);
+  const planningErrorKey = useProjectStore((state) => state.planningErrorKey);
+  const isPlanningLoading = useProjectStore((state) => state.isPlanningLoading);
+  const isPlanningSaving = useProjectStore((state) => state.isPlanningSaving);
+  const toggleTeamType = useProjectStore((state) => state.toggleTeamType);
+  const setDateRange = useProjectStore((state) => state.setDateRange);
+  const saveDateRange = useProjectStore((state) => state.saveDateRange);
+
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  const [isTeamSelectorOpen, setIsTeamSelectorOpen] = useState(false);
   const [viewDate, setViewDate] = useState<Date>(() => {
     if (startDate) {
       return new Date(startDate);
@@ -97,41 +107,72 @@ export function PlanningControls() {
 
   const onSelectDate = (clickedDate: string) => {
     if (!startDate || (startDate && endDate)) {
-      setStartDate(clickedDate);
-      setEndDate("");
+      setDateRange(clickedDate, "");
+      void saveDateRange();
       return;
     }
 
     if (clickedDate < startDate) {
-      setEndDate(startDate);
-      setStartDate(clickedDate);
+      setDateRange(clickedDate, startDate);
+      void saveDateRange();
       return;
     }
 
     if (clickedDate === startDate) {
-      setEndDate("");
+      setDateRange(clickedDate, "");
+      void saveDateRange();
       return;
     }
 
-    setEndDate(clickedDate);
+    setDateRange(startDate, clickedDate);
+    void saveDateRange();
   };
+
+  const selectedLabel = selectedTeamTypes.length
+    ? selectedTeamTypes
+        .map((teamType) => t(`planning_controls.team_type.${teamType}`))
+        .join(", ")
+    : t("planning_controls.team_selection.none");
 
   return (
     <div className="space-y-4">
-      <div>
+      <div className="relative">
         <label className="mb-2 block text-sm text-slate-300">
-          {t("planning_controls.team_count.label")}
+          {t("planning_controls.team_selection.label")}
         </label>
-        <select
-          value={teamCount}
-          onChange={(event) => setTeamCount(Number(event.target.value))}
-          className="w-full rounded-md border border-slate-600/60 bg-[#1a2230] px-3 py-2 text-sm text-slate-100 outline-none transition-colors focus:border-slate-400"
+        <button
+          type="button"
+          disabled={isPlanningLoading || isPlanningSaving}
+          onClick={() => setIsTeamSelectorOpen((prev) => !prev)}
+          className="w-full rounded-md border border-slate-600/60 bg-[#1a2230] px-3 py-2 text-left text-sm text-slate-100 outline-none transition-colors focus:border-slate-400 disabled:cursor-not-allowed disabled:opacity-70"
         >
-          <option value={2}>2</option>
-          <option value={3}>3</option>
-          <option value={4}>4</option>
-          <option value={5}>5</option>
-        </select>
+          {selectedLabel}
+        </button>
+
+        {isTeamSelectorOpen && (
+          <div className="absolute top-full left-0 z-40 mt-2 w-full rounded-lg border border-slate-500/40 bg-[#111820] p-3 shadow-xl">
+            <div className="space-y-2">
+              {TEAM_TYPE_VALUES.map((teamType) => {
+                const isSelected = selectedTeamTypes.includes(teamType);
+                return (
+                  <label
+                    key={teamType}
+                    className="flex cursor-pointer items-center gap-2 text-sm text-slate-200"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      disabled={isPlanningSaving}
+                      onChange={() => void toggleTeamType(teamType as TeamType)}
+                      className="h-4 w-4 rounded border-slate-500 bg-slate-900 text-cyan-500"
+                    />
+                    {t(`planning_controls.team_type.${teamType}`)}
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="relative">
@@ -226,6 +267,10 @@ export function PlanningControls() {
           </p>
         </div>
       </div>
+
+      {planningErrorKey && (
+        <p className="text-sm text-rose-300">{t(planningErrorKey)}</p>
+      )}
     </div>
   );
 }

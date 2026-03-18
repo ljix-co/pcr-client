@@ -1,10 +1,6 @@
-import { useTranslation } from "@/app/i18n/TranslationProvider";
-import { snakeCase } from "change-case";
 import type { SubHeaderProps } from "@/app/types/tableTypes";
 
 export function TableSubHeader({subHeaderData}: SubHeaderProps) {
-  const { t } = useTranslation();
-
   return (
             <tr className="bg-slate-900/50">
             {subHeaderData.map((column, index) => (
